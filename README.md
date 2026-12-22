@@ -8,3 +8,6 @@ By 5stars4suko. Public Discord bot with PostgreSQL.
 5. /devcode creates a single-use premium code; /redeem activates it. Free limit 10 and premium 50 successful partnerships per rolling 24 hours.
 
 This is an untested MVP, not production-ready. Use one replica only. No payment integration, web dashboard, featured listings, configurable pings, analytics, automatic invite revalidation, removal of old ads, request notifications, or premium transfer/revocation yet. Member counts are captured at setup. Pending automatic failures may need manual intervention; crash recovery and transactional publishing need further work. Test before public release. Pricing is not enforced by this code.
+
+## v1.1.0 developer controls
+Set DEVELOPER_IDS to comma-separated Discord user IDs. Use /dev panel or /dev subcommands. Existing database is migrated automatically on startup. /announcements enabled:true opts a server into broadcasts. Reset disables registration and clears pending requests only; active advertisements are retained. Reload refreshes slash commands, not environment variables. Global blacklist blocks future partnerships. Lists show up to 20 entries. Live Discord/Postgres testing is required.
