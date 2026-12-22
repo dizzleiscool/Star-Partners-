@@ -11,3 +11,12 @@ This is an untested MVP, not production-ready. Use one replica only. No payment 
 
 ## v1.1.0 developer controls
 Set DEVELOPER_IDS to comma-separated Discord user IDs. Use /dev panel or /dev subcommands. Existing database is migrated automatically on startup. /announcements enabled:true opts a server into broadcasts. Reset disables registration and clears pending requests only; active advertisements are retained. Reload refreshes slash commands, not environment variables. Global blacklist blocks future partnerships. Lists show up to 20 entries. Live Discord/Postgres testing is required.
+
+## v1.3.0 settings
+Use `/mode` to change mode without repeating setup. `/settings panel` opens interactive settings. Subcommands: requirements (minimum members), channel, advertisement, invite, pings. Manage Server permission required. Pings apply to advertisements posted in your own server only, default none. Existing server records are preserved by an additive migration. Keep the Railway start command `npm run register && npm start`.
+
+## v1.4.0 channel routing
+Use `/settings request-channel channel:#partnership-requests` and `/settings log-channel channel:#partnership-logs`. Both are optional; omit channel to reset. Unconfigured request channels fall back to the advertisement channel; unconfigured logs are disabled. Configure staff-only channel permissions in Discord yourself. The bot needs View Channel, Send Messages and Embed Links. Existing pending request messages are not moved. Logs are best-effort and do not block successful partnerships. Existing database records are preserved.
+
+## v1.5.0 partnership tickets
+Run `/ticket setup` with a private category, staff role and optional log channel. Run `/ticket panel` in the public request channel. Bot needs Manage Channels, Manage Roles, View Channel, Send Messages, Embed Links and Read Message History. Staff must verify reciprocal advertisement before approving. Approve button uses no ping; `/ticket approve` allows none/here/everyone/custom role. Close deletes the ticket channel; export first using `/ticket transcript` (administrator only, latest 100 messages, text only). External tickets are tracked separately from automatic partnerships. Existing database is retained. Live testing required.
