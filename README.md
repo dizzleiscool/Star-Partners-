@@ -26,3 +26,6 @@ Run `/setup quick` with advertisement and permanent invite. Optional mode defaul
 
 ## v1.8.0 branding
 Rerun `/dev starpartner` to rename saved channels in place and refresh panels, topics and permissions. Existing forum tags are preserved; missing default tags are appended if space allows. Support category selection shares one open support ticket per user. Status is a setup-time snapshot, not live monitoring. No custom banner asset or payment automation. Test on Discord before production.
+
+## v1.9.0 flexible quick setup
+`/setup quick` accepts optional existing channels: channel, panel, requests, logs, ticketlogs, info; plus category and staff. Omit any option to reuse its saved resource or create a missing resource. Existing channel permissions are not overwritten; private staff channels must already be private. Existing mode, minimum and ping are retained when omitted. Advertisement and invite remain required. The Discord slash command options are the selection interface; there is no separate confirmation wizard.
