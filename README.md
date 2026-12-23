@@ -23,3 +23,6 @@ Run `/ticket setup` with a private category, staff role and optional log channel
 
 ## v1.6 automatic setup
 Run `/setup quick` with advertisement and permanent invite. Optional mode defaults to manual, minimum 10, ping none. `/setup custom` selects existing channels and staff role; `/setup repair` restores missing resources using saved settings; `/setup status` checks resource existence. Assign staff roles manually. Existing channels are reused without overwriting permissions; private staff channels must already be private. Setup is not transactional; partial Discord resources can remain after failure. Verified Partner role is created but not automatically assigned. No new environment variables. Live testing required.
+
+## v1.8.0 branding
+Rerun `/dev starpartner` to rename saved channels in place and refresh panels, topics and permissions. Existing forum tags are preserved; missing default tags are appended if space allows. Support category selection shares one open support ticket per user. Status is a setup-time snapshot, not live monitoring. No custom banner asset or payment automation. Test on Discord before production.
