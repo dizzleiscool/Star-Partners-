@@ -35,3 +35,6 @@ Quick setup moved to `/quick setup`; `/setup custom`, `/setup repair`, and `/set
 
 ## 1.9.2 ticket approval
 Click Approve, choose no ping, here, everyone or a custom role, then confirm publication. Existing ticket buttons also open the selector (even if their old label says no ping). Slash approval remains available.
+
+## 1.9.3 ownership tracking
+Enable Server Members Intent in Discord Developer Portal > Bot before deployment. `/settings leave-removal enabled:true` enables removal per server (default false). `/partners list`, `/partners owner id:`, `/partners lookup id:`, `/partners transfer id: user:`, `/partners remove id:` manage ticket partnerships. New approvals store original advertisement IDs and owner. Legacy approvals without message IDs and automatic pairs are not removed. Departures while the bot is offline are not reconciled. Failed deletions are logged and can be retried manually. No database reset needed.

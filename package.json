@@ -1,11 +1,11 @@
 {
   "name": "star-partners",
-  "version": "1.9.2",
+  "version": "1.9.3",
   "author": "5stars4suko",
   "type": "module",
   "scripts": {
     "start": "node index.js",
-    "check": "node --check index.js && node --check dev.js && node --check settings.js && node --check tickets.js && node --check setup.js && node --check support.js && node --check branding.js",
+    "check": "node --check index.js && node --check dev.js && node --check settings.js && node --check tickets.js && node --check setup.js && node --check support.js && node --check branding.js && node --check owners.js",
     "register": "node index.js --register"
   },
   "engines": {
