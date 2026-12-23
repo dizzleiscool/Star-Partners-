@@ -30,5 +30,8 @@ Rerun `/dev starpartner` to rename saved channels in place and refresh panels, t
 ## v1.9.0 flexible quick setup
 `/quick setup` accepts optional existing channels: channel, panel, requests, logs, ticketlogs, info; plus category and staff. Omit any option to reuse its saved resource or create a missing resource. Existing channel permissions are not overwritten; private staff channels must already be private. Existing mode, minimum and ping are retained when omitted. Advertisement and invite remain required. The Discord slash command options are the selection interface; there is no separate confirmation wizard.
 
-## v1.9.1
+## v1.9.2
 Quick setup moved to `/quick setup`; `/setup custom`, `/setup repair`, and `/setup status` remain. Global command registration replaces the old schema.
+
+## 1.9.2 ticket approval
+Click Approve, choose no ping, here, everyone or a custom role, then confirm publication. Existing ticket buttons also open the selector (even if their old label says no ping). Slash approval remains available.
