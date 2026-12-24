@@ -38,3 +38,6 @@ Click Approve, choose no ping, here, everyone or a custom role, then confirm pub
 
 ## 1.9.3 ownership tracking
 Enable Server Members Intent in Discord Developer Portal > Bot before deployment. `/settings leave-removal enabled:true` enables removal per server (default false). `/partners list`, `/partners owner id:`, `/partners lookup id:`, `/partners transfer id: user:`, `/partners remove id:` manage ticket partnerships. New approvals store original advertisement IDs and owner. Legacy approvals without message IDs and automatic pairs are not removed. Departures while the bot is offline are not reconciled. Failed deletions are logged and can be retried manually. No database reset needed.
+
+## 1.9.4 permissions
+Quick/custom/repair setup checks individual permissions and reports missing permissions by name. Optional Attach Files and Mention Everyone overwrites are only granted when the bot has those permissions. Existing selected channels are checked for message history access and the ticket category for management access. Administrator is not required. The updated invite requests individual permissions; existing installations may need role permission changes. Live Discord testing remains required.
