@@ -41,3 +41,6 @@ Enable Server Members Intent in Discord Developer Portal > Bot before deployment
 
 ## 1.9.4 permissions
 Quick/custom/repair setup checks individual permissions and reports missing permissions by name. Optional Attach Files and Mention Everyone overwrites are only granted when the bot has those permissions. Existing selected channels are checked for message history access and the ticket category for management access. Administrator is not required. The updated invite requests individual permissions; existing installations may need role permission changes. Live Discord testing remains required.
+
+### v1.9.5
+Setup uses explicit overwrite types, avoids granting management permissions in overwrites, filters channel overwrites by effective permissions, and logs the failing resource and overwrite bits. Keep the bot role above partnership roles. Existing channels are preserved. Live Discord verification required.
