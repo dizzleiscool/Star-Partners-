@@ -47,3 +47,6 @@ Setup uses explicit overwrite types, avoids granting management permissions in o
 
 ## Star Scout (Premium only)
 An active per-server Premium entitlement is required. See UPGRADE-1.10.1.md and UPGRADE-1.10.0.md for private channel setup, source configuration, scan controls, staff lead tracking and deployment notes.
+
+## Premium AI AutoReview (1.11.0)
+See UPGRADE-1.11.0.md for screenshot submission, mode behavior, API setup, limitations and review settings.
