@@ -154,4 +154,14 @@ export function installScout({client,q,get,maintenance,isDev}){
  for(const {guild:id,config:initial} of configs){if(!initial.category||!initial.enabled||Date.now()-initial.lastScan<intervalMs(initial.interval)||locks.has(id))continue;const g=client.guilds.cache.get(id);if(!g)continue;locks.add(id);try{if(!await scoutPremium(q,id))continue;const s=await load(id);if(!s.category||!s.enabled||Date.now()-s.lastScan<intervalMs(s.interval))continue;const r=await get(id);await scan(g,r,s);}catch(e){console.error('Scout scheduled scan:',id,e.message);}finally{locks.delete(id);}}
  }finally{ticking=false;}}
  client.once('clientReady',()=>{setInterval(()=>tick().catch(console.error),60000).unref();});
+ return async function scoutPanel(i,action,value){
+ const id=i.guildId;if(!i.memberPermissions?.has(P.ManageGuild))throw Error('Manage Server required.');
+ await requireScoutPremium(q,id);if(locks.has(id))throw Error('Scout is busy. Try again shortly.');locks.add(id);
+ try{const r=await get(id),s=await load(id);
+ if(action==='setup'){await setup(i.guild,r,s);await save(id,s);}
+ if(action==='toggle'||action==='interval'){if(!s.category)throw Error('Run Scout setup first.');if(action==='toggle')s.enabled=!s.enabled;else {const min=Number(value);if(!Number.isInteger(min)||min<5||min>60)throw Error('Interval must be 5–60 minutes.');s.interval=min;}await save(id,s);}
+ return {installed:!!s.category,enabled:s.enabled,interval:s.interval,sources:s.sources};
+ }finally{locks.delete(id);}
+ };
+
 }

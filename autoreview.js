@@ -56,6 +56,14 @@ export function autoReviewService({client,q,get,maintenance,isDev}){
  }catch(e){await reply('AutoReview: '+String(e.message).slice(0,350)).catch(console.error);}
  });
  return {
+ async panel(i,action,value){
+ if(!i.memberPermissions?.has(P.ManageGuild))throw Error('Manage Server required.');await requireScoutPremium(q,i.guildId);const config=await load(i.guildId);
+ if(action==='toggle'){if(!config.enabled&&!process.env.OPENAI_API_KEY)throw Error('Operator must configure OPENAI_API_KEY.');config.enabled=!config.enabled;}
+ if(action==='daily'){const n=Number(value);if(!Number.isInteger(n)||n<1||n>50)throw Error('Daily limit must be 1–50.');config.daily=n;}
+ if(action==='pings'){const [b,required,outgoing]=value;if(!brackets.includes(b)||!pings.includes(required)||!pings.includes(outgoing))throw Error('Invalid bracket or ping');config.rules[b]={required,outgoing};}
+ if(action==='requirements'){if(value.length>500)throw Error('Requirements must be at most 500 characters');config.requirements=value==='none'?'':value;}
+ if(action!=='view')await save(i.guildId,config);return config;
+ },
  async instructions(s,t){try{const v=await current(s,t);if(!v)return 'Staff will review your proof. Attach screenshots in this ticket or use /ticket proof.';return 'AI AutoReview is enabled. Post our advertisement in your server with the required visible ping: '+v.p.required+'. Our outgoing ping: '+v.p.outgoing+'. Use /ticket proof with a screenshot (PNG/JPEG/WebP, max 8 MB). Screenshot and expected ad are sent to OpenAI for review; crop out unrelated private information. '+(s.mode==='automatic'?'Clear screenshot matches may auto-publish; uncertain results go to staff.':'Staff must approve before publication.')+' Screenshot review cannot authenticate actual pings.';}catch{return 'AI review unavailable; staff will review your proof.';}},
  async proof(i,s,t,publish){
  if(t.applicant!==i.user.id)throw Error('Only the original applicant can submit proof.');
