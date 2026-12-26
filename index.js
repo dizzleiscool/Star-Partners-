@@ -1,3 +1,4 @@
+import {directUploadEnabled} from './autoreview-core.js';
 import {initAdFormat,partnershipPayload} from './ad-format.js';
 import {cooldownCommand,initCooldown,installCooldown,requireCooldown,cooldownRemaining} from './cooldown.js';
 import {installSetupPanel} from './setup-panel.js';
@@ -14,7 +15,7 @@ import {randomBytes} from 'node:crypto';
 const {DISCORD_TOKEN,APPLICATION_ID,DATABASE_URL,DEVELOPER_IDS=''}=process.env;
 if(!DISCORD_TOKEN||!APPLICATION_ID||!DATABASE_URL) throw Error('Missing required environment variables');
 const db=new pg.Pool({connectionString:DATABASE_URL});
-const client=new Client({intents:[GatewayIntentBits.Guilds,GatewayIntentBits.GuildMembers]});
+const client=new Client({intents:[GatewayIntentBits.Guilds,GatewayIntentBits.GuildMembers,GatewayIntentBits.GuildMessages,...(directUploadEnabled()?[GatewayIntentBits.MessageContent]:[])]});
 const q=(s,p=[])=>db.query(s,p);
 await q(`CREATE TABLE IF NOT EXISTS servers(id text PRIMARY KEY,name text NOT NULL,channel text NOT NULL,ad text NOT NULL,invite text NOT NULL,mode text NOT NULL,min_members int DEFAULT 0,premium_until timestamptz, members int DEFAULT 0); CREATE TABLE IF NOT EXISTS pairs(a text,b text,status text NOT NULL,created timestamptz DEFAULT now(),message_a text,message_b text,PRIMARY KEY(a,b)); CREATE TABLE IF NOT EXISTS codes(code text PRIMARY KEY,days int NOT NULL,used_by text); CREATE TABLE IF NOT EXISTS blocks(owner text,target text,PRIMARY KEY(owner,target));`);
 await q(`ALTER TABLE pairs ADD COLUMN IF NOT EXISTS request_id text; UPDATE pairs SET request_id=md5(random()::text || clock_timestamp()::text || a || b) WHERE request_id IS NULL; CREATE UNIQUE INDEX IF NOT EXISTS pairs_request_id ON pairs(request_id);`);

@@ -4,7 +4,7 @@ Replace your existing GitHub files, redeploy on Railway and retain the same DATA
 
 ## Interactive commands
 - /setup and /quick setup open a private interactive wizard. Enter advertisement, permanent invite, member minimum, select mode and default ping, and optionally select existing channels and dedicated staff role. Confirm & Apply creates/reuses resources via existing setup logic. Cancel before applying makes no changes. Existing configuration is pre-filled, and unrelated roles/channels are not deleted or reordered. Setup draft expires after 30 minutes or restart.
-- /settings opens the category menu: Setup Settings, Partnerships, Star Scout, AI AutoReview, Re-partnership Cooldown, Premium & Subscription. The actual controls edit settings, navigate to the wizard, configure Scout channels/interval/pause, AI limits/pings/requirements, etc. Premium is checked before premium configuration. More advanced Scout commands remain available.
+- /settings opens the category menu: Setup Settings, Partnerships, Star Scout, AI AutoReview, Re-partnership Cooldown, Premium & Subscription. The actual controls edit settings, navigate to the wizard, configure Scout channels/interval/pause, AI toggle/pings/requirements, etc. Premium is checked before premium configuration. More advanced Scout commands remain available.
 - Discord does not support a directly executable root command and subcommands under that same name; older direct /setup custom, /setup repair, /setup status are now /setup-tools custom, repair, status. Older /settings subcommands moved to /settings-tools. /mode, /scout and /autoreview remain unchanged.
 
 ## Cooldown

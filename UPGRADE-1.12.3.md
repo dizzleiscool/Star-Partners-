@@ -1,0 +1,11 @@
+# Star Partners 1.12.3 — Guided AutoReview and screenshot fix
+
+The bot now greets applicants, sends the registered receiving server's advertisement and invite, and explains the configured required visible ping and screenshot submission procedure. AutoReview states that screenshots are sent to OpenAI. Clear visual matches are automatically published in Automatic mode; Hybrid still requires staff approval; Manual never calls AI. Existing Premium checks, unlimited review counts, cooldowns, and posting format settings remain.
+
+## Direct screenshot uploads
+By default, applicants can upload a screenshot with a mention of the bot in the same ticket message or use /ticket proof. This works without adding the privileged Message Content intent because Discord exposes attachments on messages that mention the bot. For untagged uploads, enable Message Content Intent under Discord Developer Portal → your app → Bot → Privileged Gateway Intents, then add Railway variable AUTOREVIEW_MESSAGE_CONTENT=true and redeploy. If your app requires approval for that intent, obtain it before enabling the variable; otherwise Discord may refuse the bot connection. Direct proof is processed only in an open private partnership ticket from the original applicant, and requires Premium, enabled Automatic/Hybrid mode and an API key. Existing tickets or changed policy may receive refreshed instructions and request a fresh upload before direct analysis. Staff can still review ordinary screenshot attachments manually.
+
+## /ticket proof fix
+The validator now allows Discord's regular and ephemeral attachment routes and the trusted Discord media proxy as a fallback. Signed query parameters are retained. Foreign hosts and redirects remain blocked. The proof must be PNG/JPEG/WebP, at most 8 MB. If a link expires, re-upload the screenshot; no arbitrary URL is accepted.
+
+No reset is required. One notice-tracking column is added automatically at startup. /ticket proof remains a fallback. The exact attachment URL from the reported failure was not available; the previously rejected ephemeral upload path is covered by tests. All offline syntax/unit tests pass; live Discord/OpenAI/PostgreSQL testing is still required.

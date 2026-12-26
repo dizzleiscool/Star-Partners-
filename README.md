@@ -56,3 +56,9 @@ See UPGRADE-1.12.0.md.
 
 ## Advertisement format (1.12.1)
 Use /settings → Partnerships → Ad Format or /settings-tools format type:message to switch future advertisements between plain messages and embeds in your server. Both free and Premium servers can change this setting.
+
+## Unlimited AI AutoReview (1.12.2)
+Premium servers have no review-count quotas. See UPGRADE-1.12.2.md. Provider usage charges and concurrency safeguards still apply.
+
+## Guided AutoReview and direct screenshot proof (1.12.3)
+See UPGRADE-1.12.3.md for applicant greetings, direct uploads with bot mention, optional Message Content intent for untagged uploads, and the slash-attachment fix.
