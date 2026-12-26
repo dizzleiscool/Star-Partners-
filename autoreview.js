@@ -1,6 +1,6 @@
 import {SlashCommandBuilder,PermissionFlagsBits as P,MessageFlags,ActionRowBuilder,ButtonBuilder,ButtonStyle} from 'discord.js';
 import {scoutPremium,requireScoutPremium} from './scout-premium.js';
-import {defaults,brackets,pings,policy,hash,eligibleMode,screenshot,reviewImage,proofInstructions} from './autoreview-core.js';
+import {defaults,brackets,pings,policy,hash,eligibleMode,screenshot,reviewImage,proofInstructions,reviewDiagnostic,storedDiagnostic} from './autoreview-core.js';
 const safe={parse:[]};
 export const autoReviewCommand=new SlashCommandBuilder().setName('autoreview').setDescription('Premium AI partnership screenshot review').setDMPermission(false).setDefaultMemberPermissions(P.ManageGuild);
 const sub=(n,d,fn=x=>x)=>autoReviewCommand.addSubcommand(s=>fn(s.setName(n).setDescription(d)));
@@ -44,7 +44,7 @@ export function autoReviewService({client,q,get,maintenance,isDev}){
  await requireScoutPremium(q,i.guildId);
  const s=await get(i.guildId),config=await load(i.guildId),o=i.options,a=o.getSubcommand();
  if(!s)throw Error('Run /quick setup first.');
- if(a==='logs'){const events=(await q('SELECT ticket,outcome,created FROM autoreview_events WHERE guild=$1 ORDER BY id DESC LIMIT 15',[s.id])).rows;return reply(events.map(e=>'Ticket '+e.ticket+' • '+e.outcome+' • '+new Date(e.created).toISOString()).join('\n')||'No AI reviews.');}
+ if(a==='logs'){const events=(await q('SELECT id,ticket,outcome,created,reason FROM autoreview_events WHERE guild=$1 ORDER BY id DESC LIMIT 8',[s.id])).rows;return reply(events.map(e=>'Review #'+e.id+' • Ticket '+e.ticket+' • '+e.outcome+' • '+new Date(e.created).toISOString()+(e.outcome==='error'?'\n'+storedDiagnostic(e.reason):'')).join('\n')||'No AI reviews.');}
  if(a==='setup'){if(!process.env.OPENAI_API_KEY)throw Error('The bot operator must configure OPENAI_API_KEY first.');config.enabled=true;}
  if(a==='toggle'){if(o.getBoolean('enabled')&&!process.env.OPENAI_API_KEY)throw Error('AI API key not configured.');config.enabled=o.getBoolean('enabled');}
  if(a==='pings')config.rules[o.getString('bracket')]={required:o.getString('required'),outgoing:o.getString('outgoing')};
@@ -74,7 +74,7 @@ export function autoReviewService({client,q,get,maintenance,isDev}){
  if(t.status!=='open')throw Error('Ticket is not open.');
  if(!i.channel?.permissionsFor(i.guild.roles.everyone)||i.channel.permissionsFor(i.guild.roles.everyone).has(P.ViewChannel))throw Error('Ticket channel must be private before uploading proof.');
  const lock=s.id+':'+t.id;if(busy.has(lock))throw Error('A proof review is already running.');busy.add(lock);
- let event,slot=false;
+ let event,slot=false,stage='eligibility check';
  try{
  const image=await screenshot(attachment??i.options.getAttachment('screenshot',true));
  const proof=sourceMessage??await i.channel.send({content:'Screenshot proof submitted by <@'+i.user.id+'>.',files:[{attachment:image.data,name:'partnership-proof.'+image.ext}],allowedMentions:safe});
@@ -94,20 +94,20 @@ export function autoReviewService({client,q,get,maintenance,isDev}){
  const fresh=await get(s.id),latest=fresh&&await current(fresh,t);
  if(!latest||hash(latest.p)!==event.policy_hash)throw Error('AI review settings changed.');
  await i.channel.send({content:'Thanks for the proof! I’m checking your screenshot and the required ping now.',allowedMentions:safe}).catch(console.error);
- const reviewed=await reviewImage(image,v.p,t);
+ stage='AI request';const reviewed=await reviewImage(image,v.p,t);stage='saving review result';
  const reason=reviewed.result.reason.slice(0,400);
  await q('UPDATE autoreview_events SET outcome=$2,reason=$3 WHERE id=$1',[event.id,reviewed.decision,reason]);
  event.outcome=reviewed.decision;
  const clear=reviewed.decision==='pass';
  const summary='**AI screenshot review: '+(clear?'Visual match':'Staff review required')+'**\nVisible ping: '+reviewed.result.observed_ping+' • Required: '+v.p.required+'\n'+reason+'\nScreenshot evidence is not authenticated.';
  const components=clear&&s.mode==='hybrid'?[new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('ticket:aiapprove:'+t.id+':'+event.id).setLabel('Approve & Publish').setStyle(ButtonStyle.Success))]:[];
- await i.channel.send({content:summary,components,allowedMentions:safe});
+ stage='ticket notification';await i.channel.send({content:summary,components,allowedMentions:safe});
  if(clear&&s.mode==='automatic'){
  try{const currentServer=await guard(s,t,event,'automatic');await publish(currentServer,event.outgoing,null,client.user.id,()=>guard(s,t,event,'automatic'));await q("UPDATE autoreview_events SET outcome='published' WHERE id=$1",[event.id]);return '✅ Thank you! Your screenshot matches our requirements, and I’ve posted your advertisement. Partnership complete!';}
  catch(e){await i.channel.send({content:'Automatic publication stopped; staff review required. '+String(e.message).slice(0,220),allowedMentions:safe}).catch(console.error);return 'Proof reviewed; staff must finish publication.';}
  }
  return clear?'Thanks! Your screenshot matches. A staff member will approve and publish your advertisement.':'I couldn’t confirm all requirements. Please upload a clearer screenshot showing the full advertisement and '+(v.p.required==='none'?'no ping':'@'+v.p.required)+', or wait for staff review.';
- }catch(e){if(event){await q("UPDATE autoreview_events SET outcome='error',reason=$2 WHERE id=$1 AND outcome='pending'",[event.id,String(e.message).slice(0,250)]).catch(console.error);await i.channel.send({content:'AI review could not complete. Staff must verify the submitted proof.',allowedMentions:safe}).catch(console.error);return 'Proof saved; AI review unavailable. Staff will review it.';}throw e;}
+ }catch(e){if(event){const diagnostic=reviewDiagnostic(e,stage);console.warn('[AutoReview] review #'+event.id+' ticket '+t.id+': '+diagnostic);await q("UPDATE autoreview_events SET outcome='error',reason=$2 WHERE id=$1 AND outcome IN ('pending','pass','review')",[event.id,diagnostic]).catch(()=>console.warn('[AutoReview] unable to save error status for review #'+event.id));await i.channel.send({content:'AI review could not complete (review #'+event.id+'). '+diagnostic+' Staff must verify the submitted proof.',allowedMentions:safe}).catch(console.error);return 'Proof saved; AI review unavailable. Staff will review it.';}throw e;}
  finally{busy.delete(lock);if(slot)activeCalls--;}
  },
  async approve(i,s,t,eventId,publish){

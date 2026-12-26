@@ -62,3 +62,6 @@ Premium servers have no review-count quotas. See UPGRADE-1.12.2.md. Provider usa
 
 ## Guided AutoReview and direct screenshot proof (1.12.3)
 See UPGRADE-1.12.3.md for applicant greetings, direct uploads with bot mention, optional Message Content intent for untagged uploads, and the slash-attachment fix.
+
+### AutoReview troubleshooting (1.12.4)
+Use `/autoreview logs` and Railway logs to identify provider errors. See UPGRADE-1.12.4.md.
