@@ -44,3 +44,6 @@ Quick/custom/repair setup checks individual permissions and reports missing perm
 
 ### v1.9.5
 Setup uses explicit overwrite types, avoids granting management permissions in overwrites, filters channel overwrites by effective permissions, and logs the failing resource and overwrite bits. Keep the bot role above partnership roles. Existing channels are preserved. Live Discord verification required.
+
+## Star Scout (Premium only)
+An active per-server Premium entitlement is required. See UPGRADE-1.10.1.md and UPGRADE-1.10.0.md for private channel setup, source configuration, scan controls, staff lead tracking and deployment notes.

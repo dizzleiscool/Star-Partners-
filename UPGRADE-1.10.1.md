@@ -1,0 +1,6 @@
+# Star Partners 1.10.1 — Premium Scout
+Star Scout now requires an active server Premium entitlement in the existing servers.premium_until column. No new variables or migration are necessary. Activate an existing Premium code using /redeem, or check status with /premium.
+
+All /scout subcommands, including setup and repair, all Scout lead buttons, manual searches and automatic scans check this entitlement. Administrators, developers and staff roles do not bypass the entitlement. The scheduler excludes expired/free servers and rechecks before scanning; scans recheck before contacting providers and publishing leads. Expiration/revocation stops ongoing access at the next check, and renewal automatically permits scanning again if enabled. Previously created private channels, settings and lead history are retained; staff can still read historical Discord messages, but cannot use Scout actions while Premium is inactive. No deletion, role changes or changes to free partnership limits.
+
+Deploy the ZIP as usual and keep the existing DATABASE_URL. The Scout setup steps in UPGRADE-1.10.0.md still apply after activating Premium. /premium and the support server feature descriptions advertise the new benefit. If previously posted support panels are stale, refresh them through the existing support setup workflow.
