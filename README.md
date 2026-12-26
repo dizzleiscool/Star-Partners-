@@ -53,3 +53,6 @@ See UPGRADE-1.11.0.md for screenshot submission, mode behavior, API setup, limit
 
 ## Interactive setup, settings and re-partnership cooldown (1.12.0)
 See UPGRADE-1.12.0.md.
+
+## Advertisement format (1.12.1)
+Use /settings → Partnerships → Ad Format or /settings-tools format type:message to switch future advertisements between plain messages and embeds in your server. Both free and Premium servers can change this setting.
