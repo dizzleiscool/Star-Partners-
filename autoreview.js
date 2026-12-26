@@ -104,7 +104,7 @@ export function autoReviewService({client,q,get,maintenance,isDev}){
  };
  await i.channel.send({content:queue.pending?'Thanks for the proof! Your Cloudflare review is queued.':'Thanks for the proof! I’m checking your screenshot and the required ping with Cloudflare now.',allowedMentions:safe}).catch(console.error);
  stage='AI request';
- const reviewed=await queue.run(()=>reviewImage(image,v.p,t),{validate,notice:async ms=>{await i.channel.send({content:'Cloudflare is temporarily busy. I’ll retry in about '+Math.ceil(ms/1000)+' seconds.',allowedMentions:safe}).catch(()=>{});}});
+ const reviewed=await queue.run(options=>reviewImage(image,v.p,t,undefined,undefined,undefined,options),{validate,notice:async (ms,kind)=>{await i.channel.send({content:kind==='length'?'Cloudflare returned an incomplete review. I’ll retry once with more output space.':'Cloudflare is temporarily busy. I’ll retry in about '+Math.ceil(ms/1000)+' seconds.',allowedMentions:safe}).catch(()=>{});}});
  await validate();
  stage='saving review result';
  const reason=reviewed.result.reason.slice(0,400);

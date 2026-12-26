@@ -42,3 +42,23 @@ test('Cloudflare daily free allocation errors pause subsequent jobs until reset'
  await assert.rejects(queue.run(async()=>{calls++}),/daily free AI allocation exhausted/);
  assert.equal(calls,1);
 });
+test('incomplete vision response is retried once with a larger token budget and fresh validation',async()=>{
+ let validations=0;const calls=[],notices=[];
+ const queue=createReviewQueue();
+ const valid={ad_matches:true,invite_matches:true,server_matches:true,complete:true,suspicious:false,requirements_met:true,observed_ping:'here',confidence:'high',reason:'Matched.'};
+ const result=await queue.run(options=>reviewImage({mime:'image/png',data:Buffer.from('proof')},{required:'here',model:'@cf/google/gemma-4-26b-a4b-it'},{name:'Test'},async(_url,req)=>{
+ const body=JSON.parse(req.body);calls.push(body.max_completion_tokens);assert.equal(body.chat_template_kwargs.enable_thinking,false);
+ assert.equal(body.response_format.type,'json_object');
+ return new Response(JSON.stringify({choices:[{finish_reason:calls.length===1?'length':'stop',message:{content:JSON.stringify(valid)}}]}));
+ },'fake-token','0123456789abcdef0123456789abcdef',options),{validate:async()=>{validations++},notice:async(ms,kind)=>{notices.push(kind)}});
+ assert.equal(result.decision,'pass');assert.deepEqual(calls,[2048,4096]);assert.equal(validations,2);assert.deepEqual(notices,['length']);
+});
+test('a second truncated vision response fails closed even when partial content looks valid',async()=>{
+ const queue=createReviewQueue();const calls=[];
+ const seeminglyValid={ad_matches:true,invite_matches:true,server_matches:true,complete:true,suspicious:false,requirements_met:true,observed_ping:'here',confidence:'high',reason:'Matched.'};
+ await assert.rejects(queue.run(options=>reviewImage({mime:'image/png',data:Buffer.from('proof')},{required:'here',model:'@cf/google/gemma-4-26b-a4b-it'},{name:'Test'},async(_url,req)=>{
+ calls.push(JSON.parse(req.body).max_completion_tokens);
+ return new Response(JSON.stringify({choices:[{finish_reason:'length',message:{content:JSON.stringify(seeminglyValid)}}]}));
+ },'fake-token','0123456789abcdef0123456789abcdef',options)),/token budget/);
+ assert.deepEqual(calls,[2048,4096]);
+});

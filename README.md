@@ -71,3 +71,6 @@ Groq replaces OpenAI. Follow UPGRADE-1.12.5.md for current setup. Earlier notes 
 
 ## Cloudflare Workers AI AutoReview (1.12.6)
 Cloudflare is now the only AI provider. See UPGRADE-1.12.6.md for the complete setup; earlier provider instructions are historical.
+
+## Incomplete Cloudflare response fix (1.12.7)
+See UPGRADE-1.12.7.md. Existing Cloudflare configuration is unchanged.
