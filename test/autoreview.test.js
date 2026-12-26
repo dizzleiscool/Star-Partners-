@@ -28,9 +28,9 @@ test('screenshot accepts allowed Discord CDN, checks actual image type, rejects 
  await assert.rejects(screenshot(att,async()=>new Response('not picture')),/Unsupported/);
  await assert.rejects(screenshot({...att,size:9*1024*1024}),/8 MB/);
 });
-test('vision request is structured, does not store, and fails closed on refusal',async()=>{
+test('Cloudflare vision request uses JSON mode and fails closed on refusal',async()=>{
  const img={mime:'image/png',data:bytes},p={required:'here',ad:'Our ad',invite:'https://discord.gg/a',requirements:''};
- const mock=async(url,req)=>{assert.equal(url,'https://api.openai.com/v1/chat/completions');const body=JSON.parse(req.body);assert.equal(body.store,false);assert.equal(body.response_format.type,'json_schema');assert.match(body.messages[1].content[1].image_url.url,/^data:image\/png;base64,/);return new Response(JSON.stringify({choices:[{finish_reason:'stop',message:{content:JSON.stringify(result)}}]}));};
- assert.equal((await reviewImage(img,p,{name:'Test SMP'},mock,'fake-test-key')).decision,'pass');
- await assert.rejects(reviewImage(img,p,{name:'Test'},async()=>new Response(JSON.stringify({choices:[{finish_reason:'stop',message:{refusal:'no'}}]})),'fake-test-key'),/incomplete/);
+ const mock=async(url,req)=>{assert.equal(url,'https://api.cloudflare.com/client/v4/accounts/0123456789abcdef0123456789abcdef/ai/v1/chat/completions');const body=JSON.parse(req.body);assert.equal(body.model,'@cf/google/gemma-4-26b-a4b-it');assert.equal(body.response_format.type,'json_object');assert.equal(req.headers.Authorization,'Bearer fake-test-key');assert.match(body.messages[0].content,/exact schema/);assert.match(body.messages[1].content[1].image_url.url,/^data:image\/png;base64,/);return new Response(JSON.stringify({choices:[{finish_reason:'stop',message:{content:JSON.stringify(result)}}]}));};
+ assert.equal((await reviewImage(img,p,{name:'Test SMP'},mock,'fake-test-key','0123456789abcdef0123456789abcdef')).decision,'pass');
+ await assert.rejects(reviewImage(img,p,{name:'Test'},async()=>new Response(JSON.stringify({choices:[{finish_reason:'stop',message:{refusal:'no'}}]})),'fake-test-key','0123456789abcdef0123456789abcdef'),/incomplete/);
 });

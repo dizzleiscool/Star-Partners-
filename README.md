@@ -65,3 +65,9 @@ See UPGRADE-1.12.3.md for applicant greetings, direct uploads with bot mention, 
 
 ### AutoReview troubleshooting (1.12.4)
 Use `/autoreview logs` and Railway logs to identify provider errors. See UPGRADE-1.12.4.md.
+
+## Groq-only AI AutoReview (1.12.5)
+Groq replaces OpenAI. Follow UPGRADE-1.12.5.md for current setup. Earlier notes referencing OpenAI are historical.
+
+## Cloudflare Workers AI AutoReview (1.12.6)
+Cloudflare is now the only AI provider. See UPGRADE-1.12.6.md for the complete setup; earlier provider instructions are historical.

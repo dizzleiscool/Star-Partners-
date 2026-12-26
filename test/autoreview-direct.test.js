@@ -18,7 +18,7 @@ test('attachment validation blocks foreign hosts, credentials and non-attachment
  for(const url of ['http://cdn.discordapp.com/attachments/1/2/a.png','https://cdn.discordapp.com.evil.test/attachments/1/2/a.png','https://x@cdn.discordapp.com/attachments/1/2/a.png','https://cdn.discordapp.com/avatars/1/foo.png','https://media.discordapp.net:444/attachments/1/2/a.png'])assert.equal(allowedAttachmentUrl(url),null);
 });
 test('greeting instructions distinguish automatic, hybrid, no-ping and mention fallback',()=>{
- const auto=proofInstructions({required:'here',mode:'automatic'},'123',true);assert.match(auto,/@here/);assert.match(auto,/automatically post/);assert.match(auto,/directly here/);assert.match(auto,/OpenAI/);
+ const auto=proofInstructions({required:'here',mode:'automatic'},'123',true);assert.match(auto,/@here/);assert.match(auto,/automatically post/);assert.match(auto,/directly here/);assert.match(auto,/Cloudflare/);
  const hybrid=proofInstructions({required:'none',mode:'hybrid'},'123',false);assert.match(hybrid,/no ping/);assert.match(hybrid,/<@123>/);assert.match(hybrid,/staff to approve/);
 });
 test('direct upload listens only for original applicant private open ticket and reuses proof service',()=>{
